@@ -185,13 +185,22 @@ module Parser =
     // if 文パーサ
     let parseIf: Parser<Statement, unit> =
         let parseCondition = between (pstring "(" .>> spaces) (pstring ")" .>> spaces) parseExpression
+        let elifBranch = pstring "elif" >>. spaces >>. parseCondition .>>. parseBlock
         let elseBranch = opt (pstring "else" >>. spaces >>. parseBlock)
 
-        tuple3
+        tuple4
             (pstring "if" >>. spaces >>. parseCondition)
             parseBlock
+            (many elifBranch)
             elseBranch
-        |>> fun (condition, thenStatement, elseStatement) -> Statement.If (condition, thenStatement, elseStatement)
+        |>> fun (condition, thenStatement, elifBranches, elseStatement) ->
+            let continuation =
+                List.foldBack
+                    (fun (elifCondition, elifStatement) nextBranch ->
+                        Some (Statement.If (elifCondition, elifStatement, nextBranch)))
+                    elifBranches
+                    elseStatement
+            Statement.If (condition, thenStatement, continuation)
 
     // while 文パーサ
     let parseWhile: Parser<Statement, unit> =

@@ -71,16 +71,16 @@ let length = getLength(message);
 let pi = toString(3.14);
 ```
 ### 条件分岐
-Masicalan ではif-elseによる条件分岐が可能です．
-ただし現時点(ver0.1.0-preview.0)では`if`と`else`しか実装されておらず，
-他の言語における`else if`や`elif`
-に相当するものは実装されていません．
+Masicalan では`if`，`elif`，`else`による条件分岐が可能です．
+各分岐のブロックは，必ず波括弧で囲みます．
 ```
 fun putMessage(i){
     if(i == 1) {
         printn("Hello World!");
-    }else{
+    } elif(i == 2) {
         printn("こんにちは世界!");
+    } else {
+        printn("Hello again!");
     }
 }
 ```
